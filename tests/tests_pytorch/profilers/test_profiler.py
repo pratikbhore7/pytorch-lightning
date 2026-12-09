@@ -396,14 +396,22 @@ def test_advanced_profiler_dump_states_sanitizes_filename(tmp_path, char):
     assert (tmp_path / prof_name).read_bytes()
 
 
-def test_advanced_profiler_value_errors(advanced_profiler):
-    """Ensure errors are raised where expected."""
+def test_advanced_profiler_stop_unstarted_action(advanced_profiler):
+    """Stopping an action that was never started should be a no-op."""
     action = "test"
-    with pytest.raises(ValueError, match="Attempting to stop recording*"):
-        advanced_profiler.stop(action)
+    advanced_profiler.stop(action)
 
     advanced_profiler.start(action)
     advanced_profiler.stop(action)
+
+
+def test_advanced_profiler_trainer_fit_then_test(tmp_path):
+    profiler = AdvancedProfiler()
+    trainer = Trainer(default_root_dir=tmp_path, fast_dev_run=1, profiler=profiler, logger=False)
+    model = BoringModel()
+
+    trainer.fit(model)
+    trainer.test(model)
 
 
 def test_advanced_profiler_deepcopy(advanced_profiler):
